@@ -100,17 +100,7 @@ const d=$('#d');
 const back=(f)=>`<button type="button" class="back gl" autofocus onclick="${f}">${S.ar?'→':'←'} ${t('رجوع','Retour')}</button>`;
 function open(h){d.className='pg';d.innerHTML='<div class="hrow">'+back('goBack()')+'<span class="st"></span></div>'+h+(cur&&cur.n=='settings'?foot():'');stat();if(!d.open)d.showModal();d.querySelector('.back').focus();d.scrollTop=0}
 function alertBox(m){open(`<p>${m}</p>`)}
-const shop=()=>typeof role!='undefined'&&role=='merchant';
-const row=(e,act)=>{const c=S.c.find(c=>c.id==e.c),b=e.k=='buy',gone=S.e.some(x=>x.rv==e.id),lab=e.adj?'↩ '+(shop()?t('إلغاء عملية','Annulation'):t('ألغى المتجر عملية','Annulée par la boutique')):b?'🛒 '+t('مشتريات','Achat'):'✅ '+t('دفعة','Paiement');
-return `<div class="c"><div class="row"><div>${lab}${gone?` <b class="r">(${t('ملغاة','annulée')})</b>`:''} · ${c?esc(c.n):''}<div class="m">${e.x?esc(e.x)+'<br>':''}${e.note?esc(e.note)+'<br>':''}${new Date(e.t).toLocaleString('fr')}${e.p?` · <span class="r">${t('بانتظار المزامنة','En attente de synchro')}</span>`:''}</div></div><b class="${b?'r':'g'}" dir="ltr" ${gone?'style="text-decoration:line-through"':''}>${b?'+':'−'} ${fmt(e.a)}</b></div>${act&&shop()&&!e.adj&&!gone&&!e.p?`<button type="button" class="m" style="background:none;border:0;color:var(--r);padding:8px 0 0" onclick="cancelEv('${e.id}')">${t('إلغاء العملية','Annuler l’opération')}</button>`:''}</div>`};
-const day=x=>new Date(x).toLocaleDateString('en-CA');
-function months(list,all){const M={};list.forEach(e=>{const k=day(e.t).slice(0,7);(M[k]=M[k]||[]).push(e)});const sum=l=>l.reduce((s,e)=>s+(e.k=='buy'?e.a:-e.a),0);
-return Object.entries(M).map(([k,l])=>{const i=all.indexOf(l[0]),j=all.indexOf(l[l.length-1]);return `<h4>${k}</h4><div class="m">${t('الافتتاحي','Ouverture')}: ${fmt(sum(all.slice(0,i)))} — ${t('الختامي','Clôture')}: ${fmt(sum(all.slice(0,j+1)))}</div>${l.map(e=>row(e,1)).join('')}`}).join('')}
-function hist(id){const all=S.e.filter(e=>e.c==id).sort((a,b)=>a.t-b.t),f=$('#d1').value,u=$('#d2').value;let h;
-if(f||u){const l=all.filter(e=>(!f||day(e.t)>=f)&&(!u||day(e.t)<=u));h=l.length?months(l,all):`<p class="m">${t('لا توجد عمليات في هذه الفترة','Aucune opération sur la période')}</p>`}
-else{let run=0,cut=0;all.forEach((e,i)=>{run+=e.k=='buy'?e.a:-e.a;if(Math.abs(run)<.001)cut=i+1});
-h=months(all.slice(cut),all)+(cut?`<details class="c"><summary>${t('حسابات مسددة','Comptes soldés')} (${cut})</summary>${months(all.slice(0,cut),all)}</details>`:'')}
-$('#hist').innerHTML=h}
+const row=(e)=>{const c=S.c.find(c=>c.id==e.c),b=e.k=='buy';return `<div class="c row"><div>${b?'🛒 '+t('مشتريات','Achat'):'✅ '+t('دفعة','Paiement')} · ${esc(c.n)}<div class="m">${e.x?esc(e.x)+'<br>':''}${new Date(e.t).toLocaleString('fr')}${e.p?` · <span class="r">${t('بانتظار المزامنة','En attente de synchro')}</span>`:''}</div></div><b class="${b?'r':'g'}" dir="ltr">${b?'+':'−'} ${fmt(e.a)}</b></div>`};
 const APP='https://mosalem-cmd.github.io/DAFTAR-/';
 const wa=(ph,tx)=>'https://wa.me/'+(ph.length==8?'222'+ph:ph)+'?text='+encodeURIComponent(tx);
 const cust=c=>{if(c.st=='invited')return `<button class="c row" onclick="invite('${c.id}')"><span>👤 ${esc(c.n)}<div class="m">${esc(c.h)}</div></span><span class="m">${t('بانتظار القبول','En attente')}</span></button>`;
@@ -121,16 +111,16 @@ function draw(){
 document.documentElement.dataset.theme=theme();document.documentElement.dir=S.ar?'rtl':'ltr';document.documentElement.lang=S.ar?'ar':'fr';
 $('#lang').textContent='🌐 '+t('العربية','Français');$('#th i').style.left=theme()=='light'?'3px':'41px';
 const debt=S.c.reduce((s,c)=>s+Math.max(0,bal(c.id)),0),m=new Date().getMonth(),y=new Date().getFullYear();
-const paid=S.e.filter(e=>{const x=new Date(e.t);return e.k=='pay'&&!e.adj&&!S.e.some(r=>r.rv==e.id)&&x.getMonth()==m&&x.getFullYear()==y}).reduce((s,e)=>s+e.a,0);
+const paid=S.e.filter(e=>{const x=new Date(e.t);return e.k=='pay'&&x.getMonth()==m&&x.getFullYear()==y}).reduce((s,e)=>s+e.a,0);
 const recent=[...S.e].reverse();
 $('#v').innerHTML=[
 `<button class="c" onclick="$('#set').click()">🏪 ${esc(S.shop)||t('أضف اسم متجرك','Ajoutez le nom de la boutique')}</button><div class="c debt">${t('إجمالي الديون المستحقة','Total des dettes')}<div class="big r">${fmt(debt)}</div></div>
 <div class="gr"><div class="c">👥 ${t('عدد العملاء','Clients')}<b>${S.c.length}</b></div><button class="c" onclick="reviews()">🕒 ${t('طلبات المراجعة','À vérifier')}<b>${S.q.filter(q=>!q.st).length+S.c.filter(c=>c.st=='requested').length}</b></button>
 <div class="c">✅ ${t('المدفوعات هذا الشهر','Payé ce mois')}<b class="g" style="font-size:20px">${fmt(paid)}</b></div><div class="c">💳 ${t('الدفاتر النشطة','Comptes actifs')}<b>${S.c.length}</b></div></div>
-<h3>📈 ${t('أحدث النشاطات','Activité récente')}</h3>${recent.slice(0,4).map(e=>row(e)).join('')||none}${guide()}`,
+<h3>📈 ${t('أحدث النشاطات','Activité récente')}</h3>${recent.slice(0,4).map(row).join('')||none}${guide()}`,
 `<button class="btn" style="margin-bottom:10px" onclick="newLedger()">+ ${t('إضافة زبون','Ajouter un client')}</button><input placeholder="🔍 ${t('الاسم أو الهاتف','Nom ou téléphone')}" oninput="for(const b of $('#cl').children)b.hidden=!b.textContent.includes(this.value)"><div id="cl">${[...S.c].sort((a,b)=>a.n.localeCompare(b.n)).map(cust).join('')||none}</div>`,
 '',
-`<button class="btn" onclick="entry('pay')">+ ${t('تسجيل دفعة','Nouveau paiement')}</button><br><br>${recent.filter(e=>e.k=='pay'&&!e.adj).map(e=>row(e)).join('')||none}`,
+`<button class="btn" onclick="entry('pay')">+ ${t('تسجيل دفعة','Nouveau paiement')}</button><br><br>${recent.filter(e=>e.k=='pay').map(row).join('')||none}`,
 `<button class="btn" onclick="catalog()">+ ${t('إضافة منتجات','Ajouter des produits')}</button><br><br>${S.p.map((p,i)=>`<button class="c row" onclick="product(${i})"><span>📦 ${esc(p.n)} <span class="m">${esc(p.u)}</span></span><b>${fmt(p.pr)}</b></button>`).join('')||none}`][page];
 const N=[['🏠','الرئيسية','Accueil'],['👥','الزبائن','Clients'],['+','',''],['💳','المدفوعات','Paiements'],['📦','المنتجات','Produits']];
 if($('#nav').dataset.l!==String(S.ar))$('#nav').dataset.l=String(S.ar),$('#nav').innerHTML='<i id="pill"></i>'+N.map((n,i)=>`<button class="${i==2?'plus':''}" data-i="${i}" aria-label="${t(n[1],n[2])||'+'}"><span>${n[0]}</span>${t(n[1],n[2])}</button>`).join('');
@@ -158,8 +148,9 @@ const item=buy?`<select id="ps"><option value="">${t('اختر منتجاً مح
 form(buy?'🛒 '+t('مشتريات','Achat'):'💳 '+t('دفعة','Paiement'),who+item,f=>{const a=Math.round((buy?f.pr*f.q:+f.a)*rate()*100)/100;if(!buy&&a>bal(f.c))return t('المبلغ أكبر من الدين','Montant supérieur à la dette');
 S.e.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),c:f.c,k,a,t:Date.now(),x:buy?`${f.x}: ${f.pr} ${S.cur||'MRO'} × ${f.q}`:''})});
 if(buy){const F=d.querySelector('form');F.oninput=ev=>{if(ev.target.id=='ps'&&S.p[ev.target.value]){F.x.value=S.p[ev.target.value].n;F.pr.value=S.p[ev.target.value].pr/rate()}$('#tot').textContent=t('الإجمالي: ','Total : ')+fmt(F.pr.value*F.q.value*rate())}}}
-function ledger(id){const c=S.c.find(c=>c.id==id),run=bal(id);
-open(`<h3>📒 ${esc(c.n)}</h3><div class="big ${run>0?'r':'g'}">${fmt(run)}</div>${(()=>{const pl=x=>fmt(x).replace(/[\u2066\u2069]/g,''),last=S.e.filter(e=>e.c==id).slice(-5).map(e=>new Date(e.t).toLocaleDateString('fr')+'  '+(e.k=='buy'?'+':'-')+pl(e.a)).join('\n');return `<a class="c share" target="_blank" rel="noopener" style="text-align:center;color:var(--g)" href="${wa(c.h.replace(/\D/g,''),S.shop+'\n'+c.n+'\n'+t('الرصيد الحالي','Solde')+': '+pl(run)+'\n'+last)}">${t('مشاركة كشف الحساب عبر واتساب','Partager le relevé (WhatsApp)')}</a>`})()}<button class="c" onclick="invite('${id}')">${t('دعوة الزبون','Inviter le client')}</button><button class="btn" onclick="entry('buy','${id}')">+ ${t('مشتريات','Achat')}</button><button class="btn" onclick="entry('pay','${id}')">+ ${t('دفعة','Paiement')}</button><div style="display:flex;gap:8px;margin:12px 0">${[['d1',t('من','Du')],['d2',t('إلى','Au')]].map(([i,l])=>`<label class="m" style="flex:1;min-width:0">${l}<input type="date" id="${i}" style="width:100%" onchange="hist('${id}')"></label>`).join('')}</div><button type="button" class="m" style="background:none;border:0;color:var(--ink)" onclick="$('#d1').value=$('#d2').value='';hist('${id}')">${t('عرض الكل','Tout afficher')}</button><div id="hist"></div>`);hist(id)}
+function ledger(id){const c=S.c.find(c=>c.id==id),M={};S.e.filter(e=>e.c==id).forEach(e=>{const k=new Date(e.t).toISOString().slice(0,7);(M[k]=M[k]||[]).push(e)});
+let run=0;const h=Object.entries(M).map(([k,l])=>{const start=run;l.forEach(e=>run+=e.k=='buy'?e.a:-e.a);return `<h4>${k}</h4><div class="m">${t('الافتتاحي','Ouverture')}: ${fmt(start)} — ${t('الختامي','Clôture')}: ${fmt(run)}</div>${l.map(row).join('')}`}).join('');
+open(`<h3>📒 ${esc(c.n)}</h3><div class="big ${run>0?'r':'g'}">${fmt(run)}</div>${(()=>{const pl=x=>fmt(x).replace(/[\u2066\u2069]/g,''),last=S.e.filter(e=>e.c==id).slice(-5).map(e=>new Date(e.t).toLocaleDateString('fr')+'  '+(e.k=='buy'?'+':'-')+pl(e.a)).join('\n');return `<a class="c share" target="_blank" rel="noopener" style="text-align:center;color:var(--g)" href="${wa(c.h.replace(/\D/g,''),S.shop+'\n'+c.n+'\n'+t('الرصيد الحالي','Solde')+': '+pl(run)+'\n'+last)}">${t('مشاركة كشف الحساب عبر واتساب','Partager le relevé (WhatsApp)')}</a>`})()}<button class="c" onclick="invite('${id}')">${t('دعوة الزبون','Inviter le client')}</button><button class="btn" onclick="entry('buy','${id}')">+ ${t('مشتريات','Achat')}</button><button class="btn" onclick="entry('pay','${id}')">+ ${t('دفعة','Paiement')}</button>${h}`)}
 $('#lang').onclick=()=>{S.ar=!S.ar;save()};
 const sec=(ic,h,b)=>`<section class="sec"><div class="sh">${ic} ${h}</div><div class="sb">${b}</div></section>`;
 const seg=(f,v,o)=>`<div class="seg">${o.map(([k,x])=>`<button type="button" class="${k==v?'on':''}" onclick="${f}('${k}')">${x}</button>`).join('')}</div>`;
@@ -240,7 +231,7 @@ async function api(path,body,method,retry){
  if(r.status==401&&ses&&!retry&&!path.startsWith('/auth/v1/token')){await refresh();return api(path,body,method,1)}
  if(!r.ok)throw Error(j?.message||j?.msg||j?.error_description||r.status);return j}
 const db=p=>api('/rest/v1/'+p),rpc=(f,a)=>api('/rest/v1/rpc/'+f,a||{});
-const ERR={overpayment:['المبلغ أكبر من الدين','Montant supérieur à la dette'],reverse_payment_first:['ألغِ الدفعة أولاً وأرجع المال للزبون، ثم ألغِ الشراء','Annulez d’abord le paiement et remboursez le client'],already_reversed:['العملية ملغاة من قبل','Opération déjà annulée'],invalid_code:['رمز المتجر غير صحيح أو منتهٍ','Code invalide ou expiré'],plan_limit:['بلغت حد الدفاتر في خطتك','Limite de comptes atteinte'],ledger_not_active:['لم يقبل الزبون الدعوة بعد','Invitation pas encore acceptée'],'Invalid login credentials':['الرقم أو كلمة السر غير صحيحة','Numéro ou mot de passe incorrect'],'User already registered':['الرقم مسجل من قبل','Numéro déjà inscrit'],too_many_requests:['وصلت للحد اليومي للطلبات (3)','Limite de 3 demandes par jour'],trial_expired:['انتهت التجربة وبلغت حد الخطة المجانية. رقِّ باقتك لإضافة دفاتر.','Essai terminé : limite du plan gratuit atteinte'],ledger_frozen:['هذا الدفتر مجمّد: لا تُسجَّل مشتريات جديدة حتى الترقية، والدفعات مسموحة.','Compte gelé : seuls les paiements sont permis'],'duplicate key':['موجود من قبل','Existe déjà']};
+const ERR={invalid_code:['رمز المتجر غير صحيح أو منتهٍ','Code invalide ou expiré'],plan_limit:['بلغت حد الدفاتر في خطتك','Limite de comptes atteinte'],ledger_not_active:['لم يقبل الزبون الدعوة بعد','Invitation pas encore acceptée'],'Invalid login credentials':['الرقم أو كلمة السر غير صحيحة','Numéro ou mot de passe incorrect'],'User already registered':['الرقم مسجل من قبل','Numéro déjà inscrit'],too_many_requests:['وصلت للحد اليومي للطلبات (3)','Limite de 3 demandes par jour'],trial_expired:['انتهت التجربة وبلغت حد الخطة المجانية. رقِّ باقتك لإضافة دفاتر.','Essai terminé : limite du plan gratuit atteinte'],ledger_frozen:['هذا الدفتر مجمّد: لا تُسجَّل مشتريات جديدة حتى الترقية، والدفعات مسموحة.','Compte gelé : seuls les paiements sont permis'],'duplicate key':['موجود من قبل','Existe déjà']};
 const why=e=>{const k=Object.keys(ERR).find(k=>String(e.message).includes(k));return k?t(...ERR[k]):t('تعذر التنفيذ: ','Échec : ')+esc(e.message)};
 const run=async f=>{if(!navigator.onLine)return alertBox(t('لا يوجد اتصال بالإنترنت','Pas de connexion'));try{await f();await load()}catch(e){alertBox(why(e))}};
 const line=i=>`${i.q} × ${i.n}`;
@@ -256,7 +247,7 @@ async function load(){
  try{localStorage.dmeta=JSON.stringify({role,sid,admin,mine,me})}catch(x){}
  S.out=0;S.shop=own?own.name:'';S.un=me.name;S.ph=me.phone;
  S.c=L.map(x=>({id:x.id,n:own?x.customer_name:mine.find(m=>m.id==x.id).shop,h:x.customer_phone,inv:x.status=='invited',st:x.status}));
- S.e=ev.map(e=>({id:e.id,c:e.ledger_id,k:e.kind=='purchase'||e.kind=='adjust_debit'?'buy':'pay',a:+e.amount,adj:e.kind.startsWith('adjust'),rv:e.reverses,note:e.note,t:Date.parse(e.created_at),x:(e.items||[]).map(line).join('، ')}));
+ S.e=ev.map(e=>({id:e.id,c:e.ledger_id,k:e.kind=='purchase'||e.kind=='adjust_debit'?'buy':'pay',a:+e.amount,t:Date.parse(e.created_at),x:(e.items||[]).map(line).join('، ')}));
  S.p=pr.map(p=>({id:p.id,n:p.name,u:p.unit,pr:+p.price}));
  Q().forEach(j=>j.o&&S.e.push(j.o));
  S.q=sub.map(q=>({id:q.id,c:q.ledger_id,items:q.items,st:q.status=='pending'?'':q.status}));
@@ -328,11 +319,5 @@ catalog=async function(q){const list=document.getElementById('cl2');
  if(q===undefined||typeof q!='string')q='';await render(q)};
 const prod0=product;
 product=i=>{if(S.p[i])return prod0(i);const p={n:'',u:'',pr:''};form(t('منتج جديد','Nouveau produit'),inp('n',t('الاسم','Nom'))+inp('u',t('الوحدة','Unité'))+inp('pr',t('السعر','Prix'),'number')+`<label style="display:flex;gap:8px;margin:8px 0"><input type="checkbox" name="share" checked style="width:22px;accent-color:var(--g)">${t('مشاركته مع المتاجر الأخرى','Partager avec les autres boutiques')}</label>`,f=>{const pr=f.pr*rate();run(async()=>{await api('/rest/v1/products',{store_id:sid,name:f.n,unit:f.u,price:pr});if(f.share)await rpc('publish_product',{p_name:f.n,p_unit:f.u,p_price:pr}).catch(()=>{})})})};
-window.cancelEv=id=>{const e=S.e.find(x=>x.id==id),c=S.c.find(c=>c.id==e.c),uid=crypto.randomUUID();
- if(e.k=='buy'&&bal(e.c)<e.a-.001)return alertBox(t(...ERR.reverse_payment_first));
- form(t('إلغاء العملية','Annuler l’opération'),`<p><b>${fmt(e.a)}</b> · ${esc(c.n)}</p><p class="m">${e.k=='pay'?t('أرجع المال للزبون. ','Remboursez le client. '):''}${t('سيرى الزبون هذا الإلغاء، ولا يمكن التراجع عنه.','Le client verra cette annulation, définitive.')}</p><input name="note" maxlength="200" placeholder="${t('السبب (اختياري)','Motif (facultatif)')}">`,()=>{
-  run(()=>rpc('reverse_event',{p_id:uid,p_event:id,p_note:d.querySelector('[name=note]')?.value||null})).then(()=>{if(!S.e.some(x=>x.rv==id))return;const msg=S.shop+'\n'+t('ألغينا عملية بمبلغ ','Opération annulée : ')+fmt(e.a).replace(/[\u2066\u2069]/g,'')+'\n'+t('رصيدك الآن: ','Solde : ')+fmt(bal(c.id)).replace(/[\u2066\u2069]/g,'');
-   setTimeout(()=>open(`<h3>${t('تم الإلغاء','Annulée')}</h3><a class="c" style="display:block;text-align:center;color:var(--g)" target="_blank" rel="noopener" href="${wa(c.h.replace(/\D/g,''),msg)}">${t('أبلغ الزبون عبر واتساب','Prévenir le client (WhatsApp)')}</a>`),50)})})};
- d.querySelector('form button.btn').textContent=t('تأكيد الإلغاء','Confirmer')};
 wrapNav();
 </script></body></html>
